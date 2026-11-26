@@ -1,0 +1,7 @@
+name: chinchilla-70b
+layer_types:
+  - {name: dec, count: 80, attention: [self]}
+hidden: 8192
+num_heads: 64
+head_dim: 128
+ffn_hidden: 32768

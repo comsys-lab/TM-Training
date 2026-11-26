@@ -1,0 +1,34 @@
+# Smoke test: PaLM with 4 heads per chip (fast), Tier 1 = 12.5 %
+name: palm_train_quick
+system: system/tpuv4_tm.yaml
+model: models/palm_540b.yaml
+workload: workloads/palm_train.yaml
+
+tier1_ratio: 0.125
+archs: [hbm_only, hor_off, hor_on, ver_off, ver_on, sentinel, autotm, deeptm, tm_training, tm_training_off, ideal]
+
+simulation:
+  units_per_layer_type: 2          # warm-up + steady state; iteration = u1 + (count - 1) x u2
+  lookahead_ops: 2                 # proactive promotion / fill distance (Hor_Off, Ver_Off, TM-Training, Ideal)
+  hot_reuse_threshold: 4           # hot data: read by more than 4 ops of a unit (always kept in Tier 1)
+  free_dead: phase                 # dead tensors keep their memory until the end of the fwd / bwd pass (Sec. 2)
+  oracle_refine_iters: 4           # offline refinement runs of the oracle policies (Hor_Off, Ideal)
+  heads_override: 4               # smoke test only
+scalesim: {backend: analytical}    # analytical | scalesim (scalesim is used by validate-scalesim)
+
+tm_training:
+  evict_watermark: 0.9
+  pin_promoted_until_use: true
+  rtm_skip_cold: true              # measure labels that repeat within a layer at their 2nd occurrence (Sec. 3.1)
+  tier2_bw_margin: 0.5             # fraction of BW2 the DPM plans with: 1 / cmem_buffers (2 ops prefetch at once); 1.0 = Alg. 1 as written
+  output_ratio: max                # output data keeps the largest share any later request needs (next = next request only)
+
+prior_work:                        # Sec. 5 prior work (simplified models)
+  sentinel_interval_ops: 8         # Sentinel migration interval: used data not needed in the next interval is demoted
+
+ideal:
+  split_step_div: 16               # split ratio step = 1 / (16 x seq)
+
+sensitivity:
+  batch_scale: 1                   # 2: Fig. 13 (batch x2, total memory x2, Tier 1 fixed)
+  tier2_bw_scale: 1.0              # 0.5: Fig. 15

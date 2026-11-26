@@ -1,0 +1,51 @@
+# TPU v4-like accelerator (Table 1) + HBM / NAND-SSD tiered memory (Table 2)
+accelerator:
+  clock_mhz: 1050
+  dtype_bytes: 2                     # BF16
+  dataflow: ws
+  cores_per_chip: 2
+  mxu_per_core: 4
+  array_dim: [128, 128]
+  scalesim_cfg: tpuv4_core.cfg       # compute-only SRAM sizes (memory is modeled by tmt_sim)
+  scalesim_pod_grid: [1, 4]          # SCALE-Sim pod = 1 MXU, core = 1x4 pods (N split over the 4 MXUs)
+  core_split: batch                  # the 2 cores split the batch and run in lock-step
+  vmem_mb_per_core: 16
+  cmem_mb: 128
+  cmem_op_share: 0.5                 # max CMEM fraction one op reserves (double buffering)
+  attention_input_sharing: head      # head: Get Q / K / V of a head share one off-chip pass of the layer input | layer | none
+  cmem_buffers: 2                    # ops whose data are in CMEM at once (double buffering)
+
+memory:
+  total_capacity_gb: 32              # off-chip address space per chip (= HBM-only baseline)
+  # Capacity that the static power values of Table 2 refer to. The paper does not give it; 0.5 GB makes static
+  # power 72% of the off-chip energy of the HBM-only PaLM system, as in Fig. 4.
+  static_ref_capacity_gb: 0.5
+  page_kb: 4                         # statistics / allocation unit (IOMMU page)
+  chunk_kb: 2048                     # placement / eviction unit
+  tier1:
+    bandwidth_gbps: 1200             # read + write shared
+    dynamic_pj_per_bit: 3.97
+    # optional over-fetch factor (default 1): read/write energy per bit x dynamic_scale;
+    # scope: all (every system incl. HBM-only) | tiered
+    dynamic_scale: 1
+    dynamic_scale_scope: all
+    static_mw: 684                   # Table 2, per `static_ref_capacity_gb` of capacity
+  tier2:
+    num_ssds: 2                      # not given in the paper; 1 SSD slows down much more than Fig. 12
+    bandwidth_mode: table2           # table2 (Table 2 values per SSD) | pcie_peak
+    pcie: {gen: 5, lanes: 4}         # pcie_peak only: 32 GT/s x4, 128b/130b -> 15.75 GB/s per direction per SSD
+    table2_gbps: {read: 15.0, write: 13.8}
+    full_duplex: true                # read and write channels are independent
+    dynamic_pj_per_bit: 75           # NAND access
+    static_mw: 1.6                   # Table 2, per `static_ref_capacity_gb` of capacity used as memory
+    # in-SSD DRAM buffer (Sec. 2.1) and optional capacity scaling of the NAND energy
+    dram_buffer_gb: 1                # in-SSD DRAM buffer: (buffer / Tier 2 capacity) of the accesses cost DRAM energy
+    dram_buffer_pj_per_bit: 1.83     # energy of a buffer hit
+    device_capacity_gb: 0            # > 0: NAND energy x (Tier 2 capacity / device capacity); 0 = Table 2 value as is
+
+onchip_energy:                       # relative weights of the on-chip actions; scaled by the calibration below
+  mac_pj: 0.25                       # BF16 MAC
+  vmem_pj_per_byte: 0.6
+  cmem_pj_per_byte: 1.0
+  sram_static_mw: 1500               # CMEM + 2 x VMEM leakage
+  calibrate_offchip_share: 0.276     # HBM-only: off-chip memory = 27.6 % of total energy (Sec. 2)

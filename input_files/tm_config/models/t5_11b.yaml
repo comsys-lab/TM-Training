@@ -1,0 +1,9 @@
+name: t5-11b
+# encoder: self-attention + FFN, decoder: self-attention + cross-attention (K/V from the encoder output) + FFN
+layer_types:
+  - {name: enc, count: 24, attention: [self]}
+  - {name: dec, count: 24, attention: [self, cross]}
+hidden: 1024
+num_heads: 128
+head_dim: 128          # inner dim = 16384 (the old concat_linear topology used 1024, which is inconsistent)
+ffn_hidden: 65536

@@ -1,0 +1,7 @@
+name: gpt3-175b
+layer_types:
+  - {name: dec, count: 96, attention: [self]}
+hidden: 12288
+num_heads: 96
+head_dim: 128
+ffn_hidden: 49152

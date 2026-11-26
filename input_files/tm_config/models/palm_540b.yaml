@@ -1,0 +1,7 @@
+name: palm-540b
+layer_types:
+  - {name: dec, count: 118, attention: [self]}
+hidden: 18432
+num_heads: 48
+head_dim: 384          # hidden / heads, MHA (same as the original topology files)
+ffn_hidden: 73728      # single FF1 (SwiGLU not modeled), serial block

@@ -1,0 +1,27 @@
+# simulation results
+/output_files/
+
+# generated inputs (written by tmt_sim at run time; one topology folder per experiment name)
+input_files/topologies/*/
+
+# SCALE-Sim example results and packaging
+src/scalesim/test_runs/
+src/scalesim/build/
+src/scalesim/dist/
+src/scalesim/*.egg-info/
+src/scalesim/Sim_results/
+
+# exploratory scripts (not part of the simulator)
+src/tmt_sim/experiments/energy_sensitivity/
+
+# Python / misc
+__pycache__/
+*.pyc
+*.pdf
+*.pkl
+*.log
+nohup.out
+
+# READMEs: only the top-level README.md is published
+README.md
+!/README.md

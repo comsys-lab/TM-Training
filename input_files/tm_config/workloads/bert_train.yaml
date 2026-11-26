@@ -1,0 +1,8 @@
+# Table 3: seq 512, global batch 256, MP 1, DP 4, pods 1
+mode: training
+seq_len: 512
+global_batch: 256
+parallelism: {mp: 1, dp: 4, pods: 1}
+chip_batch: 64                    # global_batch / dp
+gemm_split: pathways              # pathways (head dim / MP, all heads per chip) | megatron (heads / MP)
+tensor_rules: S+P              # rule set whose data sizes are closest to the paper (`python3 -m tmt_sim.run tensor-rules`)

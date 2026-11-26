@@ -1,0 +1,7 @@
+name: bert-large
+layer_types:
+  - {name: enc, count: 24, attention: [self]}
+hidden: 1024
+num_heads: 16
+head_dim: 64
+ffn_hidden: 4096
