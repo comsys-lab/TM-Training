@@ -1,5 +1,8 @@
-# simulation results
-/output_files/
+# simulation results (the empty folders are kept with .gitkeep)
+output_files/**
+!output_files/*/
+!output_files/*/.gitkeep
+output_files/*backup*/
 
 # generated inputs (written by tmt_sim at run time; one topology folder per experiment name)
 input_files/topologies/*/
