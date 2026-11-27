@@ -2,7 +2,7 @@
 
 ## About
 
-TM-Training (Tiered Memory-based DNN Training) is an energy-efficient DNN acceleration system based on a flash-based tiered memory system. TM-Training considers a two-tier memory system with HBM DRAM as Tier 1 and NAND Flash as Tier 2.
+TM-Training is an energy-efficient DNN acceleration system based on a flash-based tiered memory system. TM-Training considers a two-tier memory system with HBM DRAM as Tier 1 and NAND Flash as Tier 2.
 
 Conventional data placement policies for two-tier memory systems significantly increase data migration between memory tiers, constituting a substantial portion of the energy consumption in the entire memory system. This tendency becomes more pronounced as the Tier 1 size diminishes. DNN training workloads exhibit the characteristic of repeatedly performing the same operation, so memory access behaviors of a DNN training workload are highly static and predictable. TM-Training leverages these characteristics with a new data placement strategy:
 
